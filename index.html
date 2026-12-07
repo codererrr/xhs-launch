@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小红书发布助手</title>
+<style>
+  :root{color-scheme:light}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       background:#faf8f4;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#2b2b2b}
+  .card{background:#fff;border:1px solid #eee3d2;border-radius:18px;padding:28px 22px;max-width:340px;text-align:center;
+        box-shadow:0 10px 30px rgba(180,150,100,.12)}
+  h1{font-size:18px;margin:0 0 10px}
+  p{font-size:14px;line-height:1.7;color:#6b6459;margin:0 0 16px}
+  button{display:block;width:100%;padding:14px;border:0;border-radius:12px;font-size:16px;font-weight:600;
+         background:#ff7a45;color:#fff;margin-bottom:10px}
+  button.ghost{background:#fff;color:#ff7a45;border:1px solid #ffcbb8}
+  #state{font-size:13px;color:#9a9287;margin-top:8px;min-height:20px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>正在打开小红书…</h1>
+  <p>如果没自动跳转，点下面按钮。<br>图和文案会自动填好，你确认后点发布。</p>
+  <button id="go">打开小红书</button>
+  <button id="copy" class="ghost">只复制文案</button>
+  <div id="state"></div>
+</div>
+<script>
+(function () {
+  var state = document.getElementById('state');
+
+  function encodeUtf8(str) {
+    return unescape(encodeURIComponent(str));
+  }
+
+  function buildPayload(note) {
+    return {
+      note_info: {
+        title: { value: note.title || '' },
+        content: { value: note.content || '' },
+        image_info: (note.images || []).map(function (u) { return { uri: null, url: u }; })
+      },
+      share_type: 'note',
+      sdk_version: '1.0.0',
+      third_app_package: 'system_album_other',
+      third_app_version: '1.0.0',
+      share_session_id: (Date.now().toString(16) + Math.random().toString(16).slice(2, 10)),
+      did: '',
+      start_share_timestamp: Date.now(),
+      fromJsSdk: false
+    };
+  }
+
+  function buildRoute(note) {
+    var b64 = btoa(encodeUtf8(JSON.stringify(buildPayload(note))));
+    var scheme = 'xhsdiscover://share_sdk?data=' + encodeURIComponent(b64);
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPad|iPhone|iPod/.test(ua) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return isIOS
+      ? 'https://oia.xiaohongshu.com/oia?deeplink=' + encodeURIComponent(scheme)
+      : scheme;
+  }
+
+  fetch('note.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (note) {
+    var url = buildRoute(note);
+    document.getElementById('go').onclick = function () { location.href = url; };
+    document.getElementById('copy').onclick = function () {
+      navigator.clipboard.writeText(note.content).then(function () {
+        state.textContent = '文案已复制';
+      }, function () {
+        state.textContent = '复制失败，请长按选择';
+      });
+    };
+    state.textContent = '即将跳转…';
+    location.href = url;
+    setTimeout(function () {
+      state.textContent = '没反应？点上面的按钮再试一次';
+    }, 2500);
+  }).catch(function (e) {
+    state.textContent = '加载失败：' + e.message;
+  });
+})();
+</script>
+</body>
+</html>
