@@ -28,6 +28,20 @@
 </div>
 <script>
 (function () {
+  var NOTE = {
+    title: '期末评语怎么写？班主任的四个角度',
+    content: '四十个学生，四十份评语。写到第二十份，手会自己去找上一份复制：名字一换，句子留下。最难受不是写，是写不出具体的——明明记得这孩子这学期有过变化，落到纸上只剩「表现良好，希望继续努力」。\n\n换个顺序想，四个角度就够：\n\n行为。他做过什么能被旁人看见的事。\n\n进步。和开学比，哪一步变了。\n\n特点。只属于这个孩子的那一个细节。\n\n期待。下学期一件具体的事。\n\n不是「你很认真」，是「作业本上的字一笔一画，不用老师催第二遍」。一句只放一件事实，空话自己就掉了。\n\n我把这套做成了可编辑的文件：6 类学生——优等生、中等生、后进生、新生、单亲家庭、住宿生——每类 40 条；加进步型 20 条、鼓励型 20 条，共 280 条。每条留了「姓名／学科／具体事」三个空；同一意思写了 200 / 150 / 80 三种长度，按手册字数要求直接选。PDF 40 页，配 Word 可编辑版，A4 直接打印。里面没有真实学生姓名、班级和成绩。\n\n它省的是「想怎么写」，不是「替你想」。\n\n#期末评语 #班主任 #小学老师 #教师必备 #评语',
+    images: [
+      'https://files.catbox.moe/xuqsxg.png',
+      'https://files.catbox.moe/1p5zod.png',
+      'https://files.catbox.moe/7im0t3.png',
+      'https://files.catbox.moe/b1jo54.png',
+      'https://files.catbox.moe/w3uo35.png',
+      'https://files.catbox.moe/brazsq.png',
+      'https://files.catbox.moe/eahnku.png'
+    ]
+  };
+
   var state = document.getElementById('state');
 
   function encodeUtf8(str) {
@@ -63,24 +77,20 @@
       : scheme;
   }
 
-  fetch('note.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (note) {
-    var url = buildRoute(note);
-    document.getElementById('go').onclick = function () { location.href = url; };
-    document.getElementById('copy').onclick = function () {
-      navigator.clipboard.writeText(note.content).then(function () {
-        state.textContent = '文案已复制';
-      }, function () {
-        state.textContent = '复制失败，请长按选择';
-      });
-    };
-    state.textContent = '即将跳转…';
-    location.href = url;
-    setTimeout(function () {
-      state.textContent = '没反应？点上面的按钮再试一次';
-    }, 2500);
-  }).catch(function (e) {
-    state.textContent = '加载失败：' + e.message;
-  });
+  var url = buildRoute(NOTE);
+  document.getElementById('go').onclick = function () { location.href = url; };
+  document.getElementById('copy').onclick = function () {
+    navigator.clipboard.writeText(NOTE.content).then(function () {
+      state.textContent = '文案已复制';
+    }, function () {
+      state.textContent = '复制失败，请长按选择';
+    });
+  };
+  state.textContent = '即将跳转…';
+  setTimeout(function () { location.href = url; }, 300);
+  setTimeout(function () {
+    state.textContent = '没反应？点上面的按钮再试一次';
+  }, 2500);
 })();
 </script>
 </body>
